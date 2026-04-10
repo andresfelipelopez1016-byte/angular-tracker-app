@@ -1,0 +1,97 @@
+version: 2.1
+
+orbs:
+  node: circleci/node@5.1.0
+  browser-tools: circleci/browser-tools@1.4.6
+
+jobs:
+  install:
+    docker:
+      - image: cimg/node:18.19.0
+    steps:
+      - checkout
+      - node/install-packages:
+          pkg-manager: npm
+          cache-path: ~/project/node_modules
+          override-ci-command: npm install --legacy-peer-deps
+      - persist_to_workspace:
+          root: .
+          paths:
+            - node_modules
+
+  unit-tests:
+    docker:
+      - image: cimg/node:18.19.0-browsers
+    steps:
+      - checkout
+      - attach_workspace:
+          at: .
+      - browser-tools/install-chrome
+      - run:
+          name: Ejecutar pruebas unitarias Jasmine/Karma
+          command: npm test -- --no-watch --no-progress --browsers=ChromeHeadless
+      - store_test_results:
+          path: test-results
+      - store_artifacts:
+          path: coverage
+          destination: coverage
+
+  build:
+    docker:
+      - image: cimg/node:18.19.0
+    steps:
+      - checkout
+      - attach_workspace:
+          at: .
+      - run:
+          name: Build de producción Angular
+          command: npm run build -- --configuration production
+      - persist_to_workspace:
+          root: .
+          paths:
+            - dist
+      - store_artifacts:
+          path: dist
+          destination: dist
+
+  e2e-tests:
+    docker:
+      - image: cypress/browsers:node18.12.0-chrome107
+    steps:
+      - checkout
+      - attach_workspace:
+          at: .
+      - run:
+          name: Instalar dependencias
+          command: npm install --legacy-peer-deps
+      - run:
+          name: Iniciar servidor Angular en background
+          command: npm start &
+          background: true
+      - run:
+          name: Esperar a que el servidor esté listo
+          command: |
+            echo "Esperando servidor en puerto 4200..."
+            npx wait-on http://localhost:4200 --timeout 60000
+      - run:
+          name: Ejecutar tests de Cypress
+          command: npm run cypress:run
+      - store_test_results:
+          path: cypress/results
+      - store_artifacts:
+          path: cypress/screenshots
+          destination: cypress-screenshots
+
+workflows:
+  ci-pipeline:
+    jobs:
+      - install
+      - unit-tests:
+          requires:
+            - install
+      - build:
+          requires:
+            - install
+      - e2e-tests:
+          requires:
+            - build

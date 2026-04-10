@@ -1,0 +1,60 @@
+<div class="dashboard-page" [@fadeIn]>
+  <div class="dash-header">
+    <h1>📈 Dashboard de Actividad</h1>
+    <div class="total-pill">
+      Total de clicks: <strong>{{ total$ | async }}</strong>
+    </div>
+  </div>
+
+  <div class="dash-body">
+    <ng-container *ngIf="counts$ | async as counts">
+
+      <div *ngIf="counts.length === 0" class="no-data"
+           appClickTracker="dashboard-empty"
+           data-track-tag="dashboard-empty">
+        <span>📭</span>
+        <p>Sin datos aún. Ve a <a routerLink="/">Inicio</a> y haz click en los botones.</p>
+      </div>
+
+      <div class="chart-section" *ngIf="counts.length > 0">
+        <h2>Distribución por Tag</h2>
+        <div class="bar-chart">
+          <div *ngFor="let item of counts" class="bar-row"
+               appClickTracker
+               [attr.data-track-tag]="'dashboard-' + item.tag">
+            <div class="bar-label">{{ item.tag }}</div>
+            <div class="bar-track">
+              <div
+                class="bar-fill"
+                [style.width.%]="(item.count / getMax(counts)) * 100"
+              ></div>
+            </div>
+            <div class="bar-value">{{ item.count }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-cards" *ngIf="counts.length > 0">
+        <div class="stat-card"
+             appClickTracker="stat-total"
+             data-track-tag="stat-total">
+          <div class="stat-label">Total Clicks</div>
+          <div class="stat-value">{{ total$ | async }}</div>
+        </div>
+        <div class="stat-card"
+             appClickTracker="stat-tags"
+             data-track-tag="stat-tags">
+          <div class="stat-label">Tags Únicos</div>
+          <div class="stat-value">{{ counts.length }}</div>
+        </div>
+        <div class="stat-card"
+             appClickTracker="stat-top"
+             data-track-tag="stat-top">
+          <div class="stat-label">Tag Más Clickeado</div>
+          <div class="stat-value stat-tag">{{ getTopTag(counts) }}</div>
+        </div>
+      </div>
+
+    </ng-container>
+  </div>
+</div>

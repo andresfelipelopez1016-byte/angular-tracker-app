@@ -1,0 +1,10 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "types": ["cypress", "node"],
+    "lib": ["ES2022", "dom"],
+    "isolatedModules": false,
+    "strict": false
+  },
+  "include": ["**/*.ts"]
+}

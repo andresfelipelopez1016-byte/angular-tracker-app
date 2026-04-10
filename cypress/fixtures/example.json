@@ -1,0 +1,4 @@
+{
+  "tags": ["btn-cart", "btn-favorite", "nav-home", "marker-1"],
+  "expectedMinClicks": 1
+}

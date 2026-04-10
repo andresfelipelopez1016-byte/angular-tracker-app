@@ -1,0 +1,32 @@
+<div class="home-page">
+  <div class="hero">
+    <h1>ClickTracker <span>Angular</span></h1>
+    <p>Rastreo reactivo de interacciones con NgRx + Mapbox + Cypress</p>
+  </div>
+
+  <div class="main-grid">
+    <!-- Panel izquierdo: Mapa y Botones -->
+    <div class="left-panel">
+      <app-map></app-map>
+
+      <div class="action-buttons" [@listStagger]="buttons.length">
+        <h3>🎯 Botones de prueba (tracking activo)</h3>
+        <div class="btn-grid">
+          <button
+            *ngFor="let btn of buttons"
+            class="track-btn"
+            appClickTracker
+            [attr.data-track-tag]="btn.tag"
+          >
+            {{ btn.label }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel derecho: Contador reactivo -->
+    <div class="right-panel">
+      <app-counter></app-counter>
+    </div>
+  </div>
+</div>

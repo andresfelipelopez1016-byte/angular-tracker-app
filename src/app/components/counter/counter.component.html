@@ -1,0 +1,40 @@
+<div class="counter-panel">
+  <div class="panel-header">
+    <h2>📊 Tracking de Clicks</h2>
+    <div class="total-badge" [@pulse]="pulseState">
+      Total: <span class="total-num">{{ total$ | async }}</span>
+    </div>
+  </div>
+
+  <div class="tags-grid">
+    <div
+      *ngFor="let item of counts$ | async; trackBy: trackByTag"
+      class="tag-card"
+      [@cardEnter]
+    >
+      <div class="tag-label">{{ item.tag }}</div>
+      <div
+        class="tag-count"
+        [@countChange]="animState[item.tag] || 'idle'"
+      >
+        {{ item.count }}
+      </div>
+      <div class="tag-bar">
+        <div
+          class="tag-bar-fill"
+          [style.width.%]="((item.count / ((total$ | async) || 1)) * 100)"
+        ></div>
+      </div>
+    </div>
+
+    <div *ngIf="(counts$ | async)?.length === 0" class="empty-state">
+      <span>👆 Haz click en los botones para registrar actividad</span>
+    </div>
+  </div>
+
+  <button class="reset-btn" (click)="reset()"
+          appClickTracker="reset-button"
+          data-track-tag="reset-button">
+    🔄 Reiniciar contadores
+  </button>
+</div>

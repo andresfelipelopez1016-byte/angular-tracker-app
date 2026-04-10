@@ -1,0 +1,68 @@
+<div class="map-wrapper">
+  <div class="map-header">
+    <h3>🗺️ Mapa Interactivo</h3>
+    <span class="map-hint">Haz click en los marcadores para más info</span>
+  </div>
+
+  <div class="map-container" id="map-container">
+    <mgl-map
+      [style]="'mapbox://styles/mapbox/dark-v11'"
+      [zoom]="[mapZoom]"
+      [center]="mapCenter"
+      [accessToken]="mapboxToken"
+    >
+      <mgl-marker
+        *ngFor="let marker of markers"
+        [lngLat]="[marker.lng, marker.lat]"
+      >
+        <div
+          class="custom-marker"
+          [@markerBounce]="markerStates[marker.id]"
+          (click)="onMarkerClick(marker)"
+          [class.selected]="selectedMarker?.id === marker.id"
+          appClickTracker="map-marker"
+          [attr.data-track-tag]="'marker-' + marker.id"
+        >
+          📍
+        </div>
+
+        <mgl-popup
+          *ngIf="selectedMarker?.id === marker.id"
+          [closeButton]="true"
+          [closeOnClick]="false"
+          (close)="closePopover()"
+        >
+          <div class="popup-content" [@popoverAnim]>
+            <strong>{{ marker.label }}</strong>
+            <p>{{ marker.description }}</p>
+            <button class="popup-close-btn" (click)="closePopover()">Cerrar</button>
+          </div>
+        </mgl-popup>
+      </mgl-marker>
+    </mgl-map>
+
+    <!-- Fallback visual cuando no hay token válido -->
+    <div class="map-fallback" id="map-fallback">
+      <div class="fallback-bg">
+        <div class="map-grid"></div>
+        <div *ngFor="let marker of markers" class="fallback-marker"
+             [style.left.%]="((marker.lng + 80) / 10)"
+             [style.top.%]="((90 - marker.lat) / 10)"
+             [@markerBounce]="markerStates[marker.id]"
+             (click)="onMarkerClick(marker)"
+             [class.selected]="selectedMarker?.id === marker.id"
+             appClickTracker="map-fallback-marker"
+             [attr.data-track-tag]="'marker-fallback-' + marker.id">
+          📍
+          <span class="fallback-label">{{ marker.label }}</span>
+        </div>
+      </div>
+
+      <div *ngIf="selectedMarker" class="popover-box" [@popoverAnim]>
+        <button class="popover-close" (click)="closePopover()">✕</button>
+        <div class="popover-title">{{ selectedMarker.label }}</div>
+        <div class="popover-desc">{{ selectedMarker.description }}</div>
+      </div>
+    </div>
+  </div>
+</div>
